@@ -12,13 +12,28 @@
 static char input_buffer[INPUT_BUFFER_LEN] = {0};
 static bool running = true;
 
-void execute_command(string_view_array prompt) {
+void execute_prompt(string_view_array prompt) {
   string_view command = sv_array_at(prompt, 0);
   if (sv_equal_str(command, builtin_names[BUILTIN_EXIT])) {
     running = false;
     return;
   } else if (sv_equal_str(command, builtin_names[BUILTIN_ECHO])) {
-    printf("%s", input_buffer + 5);
+    printf("%s", command.data + 5); // echo offset
+    return;
+  } else if (sv_equal_str(command, builtin_names[BUILTIN_TYPE])) {
+    if (prompt.len > 2) {
+      printf("too many arguments\n");
+      return;
+    }
+
+    string_view argument = sv_array_at(prompt, 1);
+    for (size_t i = 0; i < BUILTIN_COUNT; i++) {
+      if (sv_equal_str(argument, builtin_names[i])) {
+        printf(SV_FMT " is a shell builtin\n", SV_ARG(argument));
+        return;
+      }
+    }
+    printf(SV_FMT ": not found\n", SV_ARG(argument));
     return;
   }
 
@@ -38,7 +53,7 @@ void shell_loop() {
     string_view sv_line = sv_from_string(input_buffer);
     string_view_array sv_tokens = sv_split_by(sv_line, ' ');
 
-    execute_command(sv_tokens);
+    execute_prompt(sv_tokens);
   }
 }
 

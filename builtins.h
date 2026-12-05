@@ -6,7 +6,8 @@
 
 #define BUILTIN_LIST(X)                                                        \
   X(EXIT, "exit")                                                              \
-  X(ECHO, "echo")
+  X(ECHO, "echo")                                                              \
+  X(TYPE, "type")
 
 typedef enum {
 #define X(id, name) BUILTIN_##id,
